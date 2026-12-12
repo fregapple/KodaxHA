@@ -106,6 +106,37 @@ See [CAMERA_API.md](CAMERA_API.md) for the full protocol.
 
 The result: **the Live View card "just works"** after adding the integration, as long as HA and the camera are on the same network.
 
+### Docker networking
+
+Status and controls use HTTP, but live view also requires the camera to send
+UDP packets back to an OS-selected port in the Home Assistant container. A
+successful status update therefore does not prove that video can reach it.
+On a standard Docker bridge network, the automatically detected container IP
+may not be reachable from the camera, and the UDP port is not automatically
+published. Setting **Local IP Override** alone does not publish or forward it.
+
+On Docker Engine for Linux, host networking is one way to make the callback
+address and port reachable, subject to firewall and network rules. Alternatively,
+use a container network whose address is directly reachable from the camera.
+Host networking affects the whole Home Assistant container; consult the Docker
+documentation for your platform before changing its network mode.
+
+The local IP override under *Settings → Integrations → KodaxHA → Configure*
+sets the callback address for both live video and snapshots; it does not change
+the port. Leave it blank for automatic detection unless another directly
+reachable address is required. Reload the integration or restart Home Assistant
+after changing it.
+
+### Troubleshooting live view
+
+The VLVL protocol and H.264 parameters were documented on one camera and have
+not been verified for every model, including the C120. If live view fails,
+close other viewers and wait about 30 seconds for an old session to expire.
+Then check the Home Assistant logs for `kodaxha` / `VLVL` while opening live
+view. A rejected session, a UDP timeout, and a decoding error point to different
+parts of the pipeline. Debug logs can contain session encryption keys, camera
+addresses and MAC addresses: redact them before sharing.
+
 ### Snapshots (thumbnails)
 
 Thumbnails are captured by grabbing one H264 frame from the VLVL stream and decoding it to JPEG using **ffmpeg**. For this to work, `ffmpeg` must be installed on the system running Home Assistant:
