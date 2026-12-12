@@ -148,7 +148,7 @@ class KodaxHACamera(CoordinatorEntity[KodaxHACoordinator], Camera):
             return
 
         if self._rtsp_server is None:
-            self._rtsp_server = KodaxRTSPServer(self._camera_ip)
+            self._rtsp_server = KodaxRTSPServer(self._camera_ip, self._local_ip)
 
         if await self._rtsp_server.start(session):
             self._server_started = True

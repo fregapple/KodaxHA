@@ -42,7 +42,6 @@ from .vlvl import (
     VLVLFrameReceiver,
     get_camera_mac,
     is_keyframe,
-    get_local_ip_for,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -366,16 +365,16 @@ class KodaxRTSPServer:
     """Async RTSP server bound to loopback; bridges VLVL → RTSP for one camera.
 
     Lifecycle:
-        server = KodaxRTSPServer(camera_ip="192.168.1.100")
+        server = KodaxRTSPServer(camera_ip="192.168.1.100", local_ip="192.168.1.10")
         await server.start(http_session)         # binds port, starts serving
         rtsp_url = server.rtsp_url               # e.g. "rtsp://127.0.0.1:PORT/"
         await server.stop()                      # shuts down cleanly
     """
 
-    def __init__(self, camera_ip: str) -> None:
+    def __init__(self, camera_ip: str, local_ip: str) -> None:
         self._camera_ip = camera_ip
         self._mac: str | None = None
-        self._local_ip: str = get_local_ip_for(camera_ip)
+        self._local_ip = local_ip
         self._server: asyncio.AbstractServer | None = None
         self._port: int = 0
         self._http_session: Any = None
